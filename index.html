@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechEduca — Изучай языки мира</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { inter: ['Inter', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Inter', sans-serif; font-feature-settings: "cv02","cv03","cv04","cv11"; }
+    body { background: #050505; color: #fff; }
+    ::selection { background: rgba(16,185,129,0.3); color: #a7f3d0; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    .reveal {
+      opacity: 0; transform: translateY(30px) scale(0.98);
+      transition: all 0.8s cubic-bezier(0.16,1,0.3,1); filter: blur(10px);
+    }
+    .reveal.active { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+
+    .gradient-text {
+      background: linear-gradient(to bottom, #FFFFFF, #FFFFFF, rgba(255,255,255,0.5));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .accent-gradient {
+      background: linear-gradient(135deg, #10b981, #34d399, #6ee7b7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .card-hover { transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.06); }
+    .card-hover:hover { border-color: rgba(16,185,129,0.3); box-shadow: 0 0 30px -5px rgba(16,185,129,0.1); transform: translateY(-2px); }
+
+    .lang-btn { transition: all 0.25s ease; }
+    .lang-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px -5px rgba(16,185,129,0.2); }
+    .lang-btn.active { background: rgba(16,185,129,0.15); border-color: #10b981; color: #34d399; }
+
+    .filter-btn { transition: all 0.2s ease; }
+    .filter-btn.active { background: #10b981; color: #000; font-weight: 600; }
+
+    .progress-ring { transition: stroke-dashoffset 0.8s cubic-bezier(0.16,1,0.3,1); }
+
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .float-anim { animation: float 6s ease-in-out infinite; }
+
+    @keyframes pulse-glow { 0%,100%{box-shadow:0 0 15px rgba(16,185,129,0.2)} 50%{box-shadow:0 0 30px rgba(16,185,129,0.4)} }
+    .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+
+    @keyframes scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .scroll-anim { animation: scroll 40s linear infinite; }
+    .scroll-anim:hover { animation-play-state: paused; }
+
+    .hero-mask {
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 70%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 70%, transparent 100%);
+    }
+
+    .toast {
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .mobile-menu {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .mobile-menu.open { max-height: 500px; }
+
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease; }
+    .faq-answer.open { max-height: 300px; }
+
+    /* --- FOOTER STYLES --- */
+    .footer-wave {
+      position: absolute; top: 0; left: 0; width: 100%; overflow: hidden; line-height: 0; transform: rotate(180deg);
+    }
+    .footer-wave svg {
+      position: relative; display: block; width: calc(100% + 1.3px); height: 60px;
+    }
+    .footer-wave .shape-fill { fill: #050505; }
+    
+    .footer-link {
+      position: relative; display: inline-block;
+    }
+    .footer-link::after {
+      content: ''; position: absolute; width: 0; height: 1px; bottom: -2px; left: 0;
+      background-color: #10b981; transition: width 0.3s ease;
+    }
+    .footer-link:hover::after { width: 100%; }
+
+    .social-icon {
+      transition: all 0.3s ease;
+    }
+    .social-icon:hover {
+      color: #10b981; transform: translateY(-3px); text-shadow: 0 0 15px rgba(16,185,129,0.6);
+    }
+
+    /* --- MODAL STYLES --- */
+    .modal-overlay {
+      position: fixed; inset: 0; z-[100]; background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: all 0.3s ease;
+    }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+
+    .modal-content {
+      background: #0A0A0A; border: 1px solid rgba(255,255,255,0.08);
+      width: 100%; max-width: 500px; padding: 2rem; border-radius: 1.5rem;
+      position: relative; transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+      box-shadow: 0 20px 50px -10px rgba(0,0,0,0.5);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.open .modal-content { transform: scale(1); }
+
+    .auth-input {
+      width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      padding: 0.75rem 1rem; border-radius: 0.75rem; color: white; font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+    .auth-input:focus { outline: none; border-color: rgba(16,185,129,0.4); background: rgba(255,255,255,0.06); }
+    .auth-input::placeholder { color: #64748b; }
+
+    .auth-btn {
+      width: 100%; background: #10b981; color: black; font-weight: 600;
+      padding: 0.75rem; border-radius: 0.75rem; transition: background 0.2s;
+    }
+    .auth-btn:hover { background: #34d399; }
+
+    .auth-tab {
+      flex: 1; text-align: center; padding: 0.75rem; border-bottom: 2px solid transparent;
+      color: #64748b; cursor: pointer; transition: all 0.2s; font-size: 0.9rem;
+    }
+    .auth-tab.active { color: white; border-color: #10b981; }
+
+    /* Blog Modal Specifics */
+    .blog-modal-content {
+      max-width: 700px;
+    }
+    .blog-image {
+      width: 100%; height: 200px; object-fit: cover; border-radius: 1rem; margin-bottom: 1.5rem;
+    }
+    .blog-body { line-height: 1.8; color: #cbd5e1; }
+  </style>
+</head>
+<body class="font-inter antialiased">
+
+  <!-- NAVBAR -->
+  <nav class="fixed top-0 left-0 right-0 z-50 h-16 border-b border-white/[0.06]" style="backdrop-filter:blur(24px);background:rgba(5,5,5,0.8)">
+    <div class="max-w-7xl mx-auto h-full px-6 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#hero" class="flex items-center gap-2.5 group">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" class="transition-transform duration-500 group-hover:rotate-12">
+          <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+          <path d="M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10 10-4.48 10-10S21.52 6 16 6zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="white" fill-opacity="0.9"/>
+          <path d="M16 9c-3.87 0-7 3.13-7 7s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 12c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" fill="white" fill-opacity="0.4"/>
+          <path d="M14 12h4v8h-4z" fill="white" fill-opacity="0.9" rx="1"/>
+          <path d="M12 15h8v2h-8z" fill="white" fill-opacity="0.9" rx="1"/>
+          <circle cx="22" cy="8" r="2" fill="#34d399"/>
+          <circle cx="8" cy="24" r="1.5" fill="#6ee7b7" opacity="0.6"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+              <stop stop-color="#10b981"/>
+              <stop offset="1" stop-color="#047857"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="text-white font-semibold text-lg tracking-tight">Tech<span class="accent-gradient">Educa</span></span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#courses" class="text-sm text-slate-400 hover:text-white transition-colors duration-300">Курсы</a>
+        <a href="#exercises" class="text-sm text-slate-400 hover:text-white transition-colors duration-300">Упражнения</a>
+        <a href="#community" class="text-sm text-slate-400 hover:text-white transition-colors duration-300">Сообщество</a>
+        <a href="#resources" class="text-sm text-slate-400 hover:text-white transition-colors duration-300">Ресурсы</a>
+        <a href="#contact" class="text-sm text-slate-400 hover:text-white transition-colors duration-300">Контакты</a>
+        <!-- FAQ Removed from Header as requested -->
+      </div>
+
+      <!-- CTA + Mobile -->
+      <div class="flex items-center gap-3" id="navAuthContainer">
+        <button onclick="showToast('Вход скоро будет доступен!')" id="navLoginBtn" class="hidden sm:block text-sm font-medium text-slate-300 hover:text-white px-4 py-2 rounded-lg border border-white/10 hover:border-white/20 transition-all duration-300">
+          Войти
+        </button>
+        <button onclick="showToast('Регистрация скоро будет доступна!')" id="navRegisterBtn" class="hidden sm:block text-sm font-semibold text-black bg-white px-5 py-2 rounded-lg hover:bg-emerald-100 transition-all duration-200" style="box-shadow:0 0 20px -5px rgba(16,185,129,0.4)">
+          Начать бесплатно
+        </button>
+        <button id="mobileToggle" class="md:hidden text-white p-2" onclick="toggleMobileMenu()">
+          <iconify-icon icon="lucide:menu" width="22"></iconify-icon>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu md:hidden bg-[#0A0A0A] border-t border-white/[0.06]">
+      <div class="px-6 py-4 flex flex-col gap-3">
+        <a href="#courses" onclick="closeMobileMenu()" class="text-sm text-slate-400 hover:text-white py-2">Курсы</a>
+        <a href="#exercises" onclick="closeMobileMenu()" class="text-sm text-slate-400 hover:text-white py-2">Упражнения</a>
+        <a href="#community" onclick="closeMobileMenu()" class="text-sm text-slate-400 hover:text-white py-2">Сообщество</a>
+        <a href="#resources" onclick="closeMobileMenu()" class="text-sm text-slate-400 hover:text-white py-2">Ресурсы</a>
+        <a href="#contact" onclick="closeMobileMenu()" class="text-sm text-slate-400 hover:text-white py-2">Контакты</a>
+        <button id="mobileRegisterBtn" onclick="showToast('Регистрация скоро будет доступна!');closeMobileMenu()" class="text-sm font-semibold text-black bg-white px-5 py-2.5 rounded-lg mt-2">Начать бесплатно</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" class="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
+    <!-- Background glow -->
+    <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-emerald-500/[0.06] rounded-full hero-mask" style="filter:blur(120px)"></div>
+    <div class="absolute top-40 right-1/4 w-[300px] h-[300px] bg-emerald-400/[0.04] rounded-full" style="filter:blur(100px)"></div>
+
+    <div class="max-w-7xl mx-auto px-6 text-center relative z-10">
+      <!-- Badge -->
+      <div class="reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.05] mb-8">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-medium text-emerald-400">Более 500 студентов уже с нами</span>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="reveal text-5xl md:text-7xl font-semibold leading-[1] tracking-tighter gradient-text mb-6" style="transition-delay:100ms">
+        Изучай языки<br>
+        <span class="accent-gradient">весь мир</span>
+      </h1>
+
+      <p class="reveal text-lg md:text-xl font-light text-slate-400 leading-relaxed max-w-2xl mx-auto mb-10 tracking-wide" style="transition-delay:200ms">
+        Интерактивные уроки, живое общение с носителями языка и геймификация — всё, чтобы заговорить уверенно и без скучной зубрёжки.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-4 mb-16" style="transition-delay:300ms">
+        <button onclick="showToast('Добро пожаловать в TechEduca!')" id="heroCtaBtn" class="text-sm font-semibold text-black bg-white px-8 py-3.5 rounded-xl hover:bg-emerald-100 transition-all duration-200 pulse-glow">
+          Начать обучение бесплатно
+        </button>
+        <a href="#courses" class="text-sm font-medium text-white px-8 py-3.5 rounded-xl border border-white/10 hover:border-white/20 transition-all duration-300 flex items-center gap-2">
+          <iconify-icon icon="lucide:play-circle" width="16" class="text-emerald-400"></iconify-icon>
+          Смотреть демо
+        </a>
+      </div>
+
+      <!-- Popular Languages Quick Access -->
+      <div class="reveal" style="transition-delay:400ms">
+        <p class="text-xs text-slate-500 uppercase tracking-widest mb-4">Популярные языки</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="filterByLang('english')" class="lang-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-slate-300 hover:text-white">
+            <span class="text-lg">🇬🇧</span> Английский
+          </button>
+          <button onclick="filterByLang('spanish')" class="lang-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-slate-300 hover:text-white">
+            <span class="text-lg">🇪🇸</span> Испанский
+          </button>
+          <button onclick="filterByLang('french')" class="lang-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-slate-300 hover:text-white">
+            <span class="text-lg">🇫🇷</span> Французский
+          </button>
+          <button onclick="filterByLang('german')" class="lang-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-slate-300 hover:text-white">
+            <span class="text-lg">🇩🇪</span> Немецкий
+          </button>
+          <button onclick="filterByLang('japanese')" class="lang-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-slate-300 hover:text-white">
+            <span class="text-lg">🇯🇵</span> Японский
+          </button>
+          <button onclick="filterByLang('chinese')" class="lang-btn flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-slate-300 hover:text-white">
+            <span class="text-lg">🇨🇳</span> Китайский
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 pt-10 border-t border-white/[0.06]" style="transition-delay:500ms">
+        <div>
+          <div class="text-2xl md:text-3xl font-semibold text-white">12+</div>
+          <div class="text-xs text-slate-500 mt-1">Языков</div>
+        </div>
+        <div>
+          <div class="text-2xl md:text-3xl font-semibold text-white">200+</div>
+          <div class="text-xs text-slate-500 mt-1">Курсов</div>
+        </div>
+        <div>
+          <div class="text-2xl md:text-3xl font-semibold text-white">500</div>
+          <div class="text-xs text-slate-500 mt-1">Студентов</div>
+        </div>
+        <div>
+          <div class="text-2xl md:text-3xl font-semibold text-white">98%</div>
+          <div class="text-xs text-slate-500 mt-1">Довольных</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMO BANNER -->
+  <section class="py-4">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal relative overflow-hidden rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-emerald-900/30 via-emerald-800/20 to-transparent p-6 md:p-8">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full -translate-y-1/2 translate-x-1/2" style="filter:blur(60px)"></div>
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <iconify-icon icon="lucide:zap" width="18" class="text-emerald-400"></iconify-icon>
+              <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Новая акция</span>
+            </div>
+            <h3 class="text-xl md:text-2xl font-semibold text-white mb-1">30 дней PREMIUM бесплатно</h3>
+            <p class="text-sm text-slate-400">Зарегистрируйтесь до конца месяца и получите полный доступ ко всем курсам</p>
+          </div>
+          <!-- Changed to open register modal -->
+          <button onclick="openAuthModal('register')" class="shrink-0 text-sm font-semibold text-black bg-emerald-400 px-6 py-3 rounded-xl hover:bg-emerald-300 transition-all duration-200" style="box-shadow:0 0 20px -5px rgba(16,185,129,0.5)">
+            Получить доступ
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSES SECTION -->
+  <section id="courses" class="py-24 md:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+      <!-- Header -->
+      <div class="reveal text-center mb-12">
+        <p class="text-xs text-emerald-400 uppercase tracking-widest font-medium mb-3">Каталог курсов</p>
+        <h2 class="text-3xl md:text-5xl font-semibold tracking-tight gradient-text mb-4">Выберите свой язык</h2>
+        <p class="text-slate-400 font-light text-lg max-w-xl mx-auto">Более 200 курсов для любого уровня — от первого слова до свободного общения</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="reveal flex flex-wrap justify-center gap-2 mb-10" style="transition-delay:100ms">
+        <button class="filter-btn active px-5 py-2 rounded-lg text-sm bg-white/[0.04] border border-white/[0.08] text-slate-300" onclick="filterLevel(this,'all')">Все уровни</button>
+        <button class="filter-btn px-5 py-2 rounded-lg text-sm bg-white/[0.04] border border-white/[0.08] text-slate-300" onclick="filterLevel(this,'beginner')">Начальный</button>
+        <button class="filter-btn px-5 py-2 rounded-lg text-sm bg-white/[0.04] border border-white/[0.08] text-slate-300" onclick="filterLevel(this,'intermediate')">Средний</button>
+        <button class="filter-btn px-5 py-2 rounded-lg text-sm bg-white/[0.04] border border-white/[0.08] text-slate-300" onclick="filterLevel(this,'advanced')">Продвинутый</button>
+      </div>
+
+      <!-- Course Cards Grid -->
+      <div id="courseGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Course Card 1 -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="beginner" data-lang="english" style="transition-delay:100ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇬🇧</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">Начальный</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Английский с нуля</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Полный курс для начинающих: алфавит, базовая грамматика, первые фразы для общения.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 40 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:headphones" width="13"></iconify-icon> Аудио</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:message-square" width="13"></iconify-icon> Текст</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.9</span>
+              <span class="text-xs text-slate-500">(2.1K)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 2 -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="intermediate" data-lang="english" style="transition-delay:200ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇬🇧</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-yellow-400 bg-yellow-500/10 px-2.5 py-1 rounded-full">Средний</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Business English</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Деловой английский: презентации, переговоры, деловая переписка и бизнес-лексика.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 60 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="13"></iconify-icon> Разговоры</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:file-text" width="13"></iconify-icon> Текст</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.8</span>
+              <span class="text-xs text-slate-500">(1.4K)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 3 -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="beginner" data-lang="spanish" style="transition-delay:300ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇪🇸</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">Начальный</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Испанский для путешествий</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Всё, что нужно для поездок: заказ еды, навигация, знакомства и экстренные ситуации.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 25 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:mic" width="13"></iconify-icon> Аудио</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:book-open" width="13"></iconify-icon> Текст</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.7</span>
+              <span class="text-xs text-slate-500">(890)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 4 -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="advanced" data-lang="french" style="transition-delay:100ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇫🇷</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full">Продвинутый</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Французский: литература</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Глубокое погружение во французскую литературу, анализ текстов и стилистические тонкости.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 80 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:book-open" width="13"></iconify-icon> Текст</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:mic" width="13"></iconify-icon> Разговоры</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="headphones" width="13"></iconify-icon> Аудио</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.9</span>
+              <span class="text-xs text-slate-500">(420)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 5 (German) -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="beginner" data-lang="german" style="transition-delay:200ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇩🇪</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">Начальный</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Немецкий: первые шаги</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Основа немецкого: грамматика, произношение, базовый словарный запас для повседневного общения.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 35 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:file-text" width="13"></iconify-icon> Текст</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:mic" width="13"></iconify-icon> Разговоры</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.6</span>
+              <span class="text-xs text-slate-500">(670)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 6 (Japanese) -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="intermediate" data-lang="japanese" style="transition-delay:300ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇯🇵</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-yellow-400 bg-yellow-500/10 px-2.5 py-1 rounded-full">Средний</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Японский: кандзи и грамматика</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Освоение 500+ кандзи, сложная грамматика JLPT N3, чтение простых текстов.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 90 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:pen-tool" width="13"></iconify-icon> Письмо</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="13"></iconify-icon> Разговоры</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.9</span>
+              <span class="text-xs text-slate-500">(1.1K)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 7 (Chinese Beginner) -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="beginner" data-lang="chinese" style="transition-delay:100ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇨🇳</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">Начальный</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Китайский: тоны и иероглифы</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Фонетика пиньинь, 4 тона, написание базовых иероглифов и структура предложения.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 45 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:pen-tool" width="13"></iconify-icon> Письмо</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:mic" width="13"></iconify-icon> Аудио</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.8</span>
+              <span class="text-xs text-slate-500">(1.5K)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 8 (German Intermediate) -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="intermediate" data-lang="german" style="transition-delay:200ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇩🇪</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-yellow-400 bg-yellow-500/10 px-2.5 py-1 rounded-full">Средний</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Немецкая грамматика B1</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Сложные времена, пассивный залог, конъюнктив и расширение словарного запаса до 2000 слов.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 55 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:book-open" width="13"></iconify-icon> Текст</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:check-circle" width="13"></iconify-icon> Тесты</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:mic" width="13"></iconify-icon> Аудио</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.7</span>
+              <span class="text-xs text-slate-500">(920)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Course Card 9 (Japanese Advanced) -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="advanced" data-lang="japanese" style="transition-delay:300ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇯🇵</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full">Продвинутый</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">JLPT N2: Подготовка</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Интенсивный курс для сдачи экзамена N2. Чтение газет, понимание новостей и сложная лексика.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 120 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:file-text" width="13"></iconify-icon> Экзамены</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:mic" width="13"></iconify-icon> Разговоры</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">5.0</span>
+              <span class="text-xs text-slate-500">(340)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Course Card 10 (Chinese Business) -->
+        <div class="reveal course-card card-hover rounded-2xl bg-white/[0.02] p-6" data-level="advanced" data-lang="chinese" style="transition-delay:100ms">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-3xl">🇨🇳</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full">Продвинутый</span>
+          </div>
+          <h3 class="text-lg font-medium text-white mb-2">Бизнес-китайский</h3>
+          <p class="text-sm text-slate-400 font-light leading-relaxed mb-4">Деловой этикет, переговоры с китайскими партнерами, профессиональная лексика и идиомы.</p>
+          <div class="flex items-center gap-4 text-xs text-slate-500 mb-4">
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 70 часов</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase" width="13"></iconify-icon> Кейсы</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="13"></iconify-icon> Ролевые игры</span>
+            <span class="flex items-center gap-1"><iconify-icon icon="lucide:file-text" width="13"></iconify-icon> Текст</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-white/[0.06]">
+            <div class="flex items-center gap-1">
+              <iconify-icon icon="lucide:star" width="14" class="text-emerald-400"></iconify-icon>
+              <span class="text-sm text-white font-medium">4.9</span>
+              <span class="text-xs text-slate-500">(560)</span>
+            </div>
+            <button onclick="openCourseDetails(this)" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1">
+              Подробнее <iconify-icon icon="lucide:arrow-right" width="12"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- EXERCISES SECTION -->
+  <section id="exercises" class="py-24 md:py-32 border-t border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal text-center mb-12">
+        <p class="text-xs text-emerald-400 uppercase tracking-widest font-medium mb-3">Интерактивные упражнения</p>
+        <h2 class="text-3xl md:text-5xl font-semibold tracking-tight gradient-text mb-4">Учись на практике</h2>
+        <p class="text-slate-400 font-light text-lg max-w-xl mx-auto">Разнообразные задания для закрепления материала и отслеживания прогресса</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Exercise Demo Card -->
+        <div class="reveal card-hover rounded-2xl bg-white/[0.02] p-8" style="transition-delay:100ms">
+          <div class="flex items-center gap-2 mb-6">
+            <iconify-icon icon="lucide:brain" width="20" class="text-emerald-400"></iconify-icon>
+            <span class="text-sm font-medium text-white">Мини-тест: английский</span>
+          </div>
+          <p class="text-white font-medium mb-4">Выберите правильный перевод:</p>
+          <p class="text-xl text-slate-300 mb-6">«She is reading a book»</p>
+          <div id="quizOptions" class="space-y-3">
+            <button onclick="checkAnswer(this, false)" class="quiz-option w-full text-left px-5 py-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-sm text-slate-300 hover:border-white/20 transition-all duration-200">
+              A. Она пишет книгу
+            </button>
+            <button onclick="checkAnswer(this, true)" class="quiz-option w-full text-left px-5 py-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-sm text-slate-300 hover:border-white/20 transition-all duration-200">
+              B. Она читает книгу
+            </button>
+            <button onclick="checkAnswer(this, false)" class="quiz-option w-full text-left px-5 py-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-sm text-slate-300 hover:border-white/20 transition-all duration-200">
+              C. Она покупает книгу
+            </button>
+            <button onclick="checkAnswer(this, false)" class="quiz-option w-full text-left px-5 py-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-sm text-slate-300 hover:border-white/20 transition-all duration-200">
+              D. Она продает книгу
+            </button>
+          </div>
+          <div id="quizFeedback" class="mt-4 text-sm hidden"></div>
+        </div>
+
+        <!-- Progress Dashboard -->
+        <div class="space-y-6">
+          <div class="reveal card-hover rounded-2xl bg-white/[0.02] p-8" style="transition-delay:200ms">
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-sm font-medium text-white">Ваш прогресс</span>
+              <span class="text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">Уровень 7</span>
+            </div>
+            <!-- Progress Bars -->
+            <div class="space-y-5">
+              <div>
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="text-slate-400">Английский</span>
+                  <span class="text-emerald-400">72%</span>
+                </div>
+                <div class="h-2 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-1000" style="width:72%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="text-slate-400">Испанский</span>
+                  <span class="text-yellow-400">45%</span>
+                </div>
+                <div class="h-2 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full transition-all duration-1000" style="width:45%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-2">
+                  <span class="text-slate-400">Японский</span>
+                  <span class="text-purple-400">28%</span>
+                </div>
+                <div class="h-2 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-purple-500 to-purple-400 rounded-full transition-all duration-1000" style="width:28%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gamification: Achievements -->
+          <div class="reveal card-hover rounded-2xl bg-white/[0.02] p-8" style="transition-delay:300ms">
+            <span class="text-sm font-medium text-white block mb-4">Достижения</span>
+            <div class="grid grid-cols-4 gap-4">
+              <div class="flex flex-col items-center gap-2 group">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center border border-emerald-500/30 group-hover:scale-110 transition-transform duration-300">
+                  <iconify-icon icon="lucide:flame" width="22" class="text-emerald-400"></iconify-icon>
+                </div>
+                <span class="text-[10px] text-slate-500 text-center">7 дней подряд</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 group">
+                <div class="w-12 h-12 rounded-xl bg-yellow-500/15 flex items-center justify-center border border-yellow-500/30 group-hover:scale-110 transition-transform duration-300">
+                  <iconify-icon icon="lucide:trophy" width="22" class="text-yellow-400"></iconify-icon>
+                </div>
+                <span class="text-[10px] text-slate-500 text-center">Первый тест</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 group">
+                <div class="w-12 h-12 rounded-xl bg-purple-500/15 flex items-center justify-center border border-purple-500/30 group-hover:scale-110 transition-transform duration-300">
+                  <iconify-icon icon="lucide:book-open" width="22" class="text-purple-400"></iconify-icon>
+                </div>
+                <span class="text-[10px] text-slate-500 text-center">100 слов</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 group">
+                <div class="w-12 h-12 rounded-xl bg-white/[0.04] flex items-center justify-center border border-white/[0.08] opacity-40">
+                  <iconify-icon icon="lucide:lock" width="22" class="text-slate-500"></iconify-icon>
+                </div>
+                <span class="text-[10px] text-slate-500 text-center">Заблокировано</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY SECTION -->
+  <section id="community" class="py-24 md:py-32 border-t border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal text-center mb-12">
+        <p class="text-xs text-emerald-400 uppercase tracking-widest font-medium mb-3">Сообщество</p>
+        <h2 class="text-3xl md:text-5xl font-semibold tracking-tight gradient-text mb-4">Учись вместе с миром</h2>
+        <p class="text-slate-400 font-light text-lg max-w-xl mx-auto">Находите языковых партнёров, общайтесь в чатах и форумах, практикуйте с носителями</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Chat Preview -->
+        <div class="reveal card-hover rounded-2xl bg-white/[0.02] p-6 md:col-span-2" style="transition-delay:100ms">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
+              <span class="text-sm font-medium text-white">Групповой чат: Английский разговорный</span>
+            </div>
+            <span class="text-xs text-slate-500">24 онлайн</span>
+          </div>
+          <div class="space-y-4 mb-6">
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-xs font-semibold text-blue-400 shrink-0">МП</div>
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs text-white font-medium">Мария П.</span>
+                  <span class="text-[10px] text-slate-600">14:23</span>
+                </div>
+                <div class="bg-white/[0.04] rounded-xl rounded-tl-sm px-4 py-2.5 text-sm text-slate-300 inline-block">Can anyone explain the difference between "affect" and "effect"? 🤔</div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs font-semibold text-emerald-400 shrink-0">ДжС</div>
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs text-emerald-400 font-medium">John S. <span class="text-[10px] text-emerald-600">носитель</span></span>
+                  <span class="text-[10px] text-slate-600">14:25</span>
+                </div>
+                <div class="bg-emerald-500/[0.06] border border-emerald-500/10 rounded-xl rounded-tl-sm px-4 py-2.5 text-sm text-slate-300 inline-block">"Affect" is usually a verb, "effect" is usually a noun. Example: The weather <span class="text-emerald-400">affects</span> my mood. The <span class="text-emerald-400">effect</span> was noticeable.</div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-xs font-semibold text-purple-400 shrink-0">АВ</div>
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs text-white font-medium">Алексей В.</span>
+                  <span class="text-[10px] text-slate-600">14:26</span>
+                </div>
+                <div class="bg-white/[0.04] rounded-xl rounded-tl-sm px-4 py-2.5 text-sm text-slate-300 inline-block">Thanks! That's super helpful 👍</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <input type="text" placeholder="Написать сообщение..." class="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/30 transition-colors">
+            <button onclick="showToast('Зарегистрируйтесь, чтобы писать в чат!')" class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black transition-colors">
+              <iconify-icon icon="lucide:send" width="16"></iconify-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Language Partners -->
+        <div class="reveal card-hover rounded-2xl bg-white/[0.02] p-6" style="transition-delay:200ms">
+          <span class="text-sm font-medium text-white block mb-4">Языковые партнёры</span>
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-emerald-500/20 transition-all cursor-pointer">
+              <img src="https://picsum.photos/seed/partner1/48/48.jpg" class="w-10 h-10 rounded-full object-cover" alt="">
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-white font-medium">Sarah M.</div>
+                <div class="text-[11px] text-slate-500 truncate">🇬🇧→🇷🇺 Английский / Русский</div>
+              </div>
+              <div class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-emerald-500/20 transition-all cursor-pointer">
+              <img src="https://picsum.photos/seed/partner2/48/48.jpg" class="w-10 h-10 rounded-full object-cover" alt="">
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-white font-medium">Pablo R.</div>
+                <div class="text-[11px] text-slate-500 truncate">🇪🇸→🇷🇺 Испанский / Русский</div>
+              </div>
+              <div class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-emerald-500/20 transition-all cursor-pointer">
+              <img src="https://picsum.photos/seed/partner3/48/48.jpg" class="w-10 h-10 rounded-full object-cover" alt="">
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-white font-medium">Yuki T.</div>
+                <div class="text-[11px] text-slate-500 truncate">🇯🇵→🇷🇺 Японский / Русский</div>
+              </div>
+              <div class="w-2 h-2 rounded-full bg-slate-600 shrink-0"></div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-emerald-500/20 transition-all cursor-pointer">
+              <img src="https://picsum.photos/seed/partner4/48/48.jpg" class="w-10 h-10 rounded-full object-cover" alt="">
+              <div class="flex-1 min-w-0">
+                <div class="text-sm text-white font-medium">Hans K.</div>
+                <div class="text-[11px] text-slate-500 truncate">🇩🇪→🇷🇺 Немецкий / Русский</div>
+              </div>
+              <div class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></div>
+            </div>
+          </div>
+          <button onclick="showToast('Зарегистрируйтесь, чтобы найти партнёра!')" class="w-full mt-4 text-xs font-medium text-emerald-400 hover:text-emerald-300 py-2.5 rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all">
+            Найти партнёра
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESOURCES / BLOG SECTION -->
+  <section id="resources" class="py-24 md:py-32 border-t border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal text-center mb-12">
+        <p class="text-xs text-emerald-400 uppercase tracking-widest font-medium mb-3">Блог и ресурсы</p>
+        <h2 class="text-3xl md:text-5xl font-semibold tracking-tight gradient-text mb-4">Полезные материалы</h2>
+        <p class="text-slate-400 font-light text-lg max-w-xl mx-auto">Статьи, советы и рекомендации для эффективного изучения языков</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Article 1 -->
+        <article class="reveal card-hover rounded-2xl bg-white/[0.02] overflow-hidden group cursor-pointer" onclick="openBlog('tips')" style="transition-delay:100ms">
+          <div class="h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/blog-lang-tips/600/400.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="">
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">Советы</span>
+              <span class="text-[10px] text-slate-600">12 мин чтения</span>
+            </div>
+            <h3 class="text-base font-medium text-white mb-2 group-hover:text-emerald-400 transition-colors">7 техник запоминания слов, которые реально работают</h3>
+            <p class="text-sm text-slate-500 font-light leading-relaxed">Интервальное повторение, метод локусов и другие научно доказанные способы...</p>
+          </div>
+        </article>
+
+        <!-- Article 2 -->
+        <article class="reveal card-hover rounded-2xl bg-white/[0.02] overflow-hidden group cursor-pointer" onclick="openBlog('culture')" style="transition-delay:200ms">
+          <div class="h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/blog-culture/600/400.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="">
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full">Культура</span>
+              <span class="text-[10px] text-slate-600">8 мин чтения</span>
+            </div>
+            <h3 class="text-base font-medium text-white mb-2 group-hover:text-emerald-400 transition-colors">Почему важно изучать культуру вместе с языком</h3>
+            <p class="text-sm text-slate-500 font-light leading-relaxed">Язык — это ключ к пониманию менталитета, традиций и образа мышления...</p>
+          </div>
+        </article>
+
+        <!-- Article 3 -->
+        <article class="reveal card-hover rounded-2xl bg-white/[0.02] overflow-hidden group cursor-pointer" onclick="openBlog('apps')" style="transition-delay:300ms">
+          <div class="h-48 overflow-hidden">
+            <img src="https://picsum.photos/seed/blog-apps/600/400.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="">
+          </div>
+          <div class="p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-yellow-400 bg-yellow-500/10 px-2 py-0.5 rounded-full">Ресурсы</span>
+              <span class="text-[10px] text-slate-600">15 мин чтения</span>
+            </div>
+            <h3 class="text-base font-medium text-white mb-2 group-hover:text-emerald-400 transition-colors">Топ-10 приложений-компаньонов для изучения языков</h3>
+            <p class="text-sm text-slate-500 font-light leading-relaxed">Подборка лучших приложений для словарей, аудирования и практики...</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Recommended Books -->
+      <div class="reveal mt-12 card-hover rounded-2xl bg-white/[0.02] p-8" style="transition-delay:200ms">
+        <span class="text-sm font-medium text-white block mb-6">Рекомендуемые книги</span>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="group cursor-pointer">
+            <div class="h-40 rounded-xl bg-white/[0.03] border border-white/[0.06] mb-3 flex items-center justify-center overflow-hidden group-hover:border-emerald-500/20 transition-all">
+              <img src="https://picsum.photos/seed/book1/200/280.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="">
+            </div>
+            <h4 class="text-sm text-white font-medium group-hover:text-emerald-400 transition-colors">English Grammar in Use</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Raymond Murphy</p>
+          </div>
+          <div class="group cursor-pointer">
+            <div class="h-40 rounded-xl bg-white/[0.03] border border-white/[0.06] mb-3 flex items-center justify-center overflow-hidden group-hover:border-emerald-500/20 transition-all">
+              <img src="https://picsum.photos/seed/book2/200/280.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="">
+            </div>
+            <h4 class="text-sm text-white font-medium group-hover:text-emerald-400 transition-colors">Fluent Forever</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Gabriel Wyner</p>
+          </div>
+          <div class="group cursor-pointer">
+            <div class="h-40 rounded-xl bg-white/[0.03] border border-white/[0.06] mb-3 flex items-center justify-center overflow-hidden group-hover:border-emerald-500/20 transition-all">
+              <img src="https://picsum.photos/seed/book3/200/280.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="">
+            </div>
+            <h4 class="text-sm text-white font-medium group-hover:text-emerald-400 transition-colors">Понятно о японском</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Елена Поливанова</p>
+          </div>
+          <div class="group cursor-pointer">
+            <div class="h-40 rounded-xl bg-white/[0.03] border border-white/[0.06] mb-3 flex items-center justify-center overflow-hidden group-hover:border-emerald-500/20 transition-all">
+              <img src="https://picsum.photos/seed/book4/200/280.jpg" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="">
+            </div>
+            <h4 class="text-sm text-white font-medium group-hover:text-emerald-400 transition-colors">Скороговорки мира</h4>
+            <p class="text-xs text-slate-500 mt-0.5">Сборник</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION -->
+  <section id="faq" class="py-24 md:py-32 border-t border-white/[0.06]">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="reveal text-center mb-12">
+        <p class="text-xs text-emerald-400 uppercase tracking-widest font-medium mb-3">Поддержка</p>
+        <h2 class="text-3xl md:text-5xl font-semibold tracking-tight gradient-text mb-4">Частые вопросы</h2>
+      </div>
+
+      <div class="reveal space-y-3" style="transition-delay:100ms">
+        <div class="faq-item rounded-xl bg-white/[0.02] border border-white/[0.06] overflow-hidden">
+          <button class="faq-toggle w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white">Бесплатный доступ — что в него входит?</span>
+            <iconify-icon icon="lucide:chevron-down" width="16" class="text-slate-500 transition-transform duration-300 faq-icon"></iconify-icon>
+          </button>
+          <div class="faq-answer px-5">
+            <p class="text-sm text-slate-400 font-light leading-relaxed pb-5">Бесплатный доступ включает базовые уроки для 12 языков, мини-тесты, доступ к сообществу и блогу. PREMIUM открывает все курсы, упражнения с обратной связью, личного языкового партнёра и сертификаты.</p>
+          </div>
+        </div>
+
+        <div class="faq-item rounded-xl bg-white/[0.02] border border-white/[0.06] overflow-hidden">
+          <button class="faq-toggle w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white">Сколько времени нужно уделять обучению?</span>
+            <iconify-icon icon="lucide:chevron-down" width="16" class="text-slate-500 transition-transform duration-300 faq-icon"></iconify-icon>
+          </button>
+          <div class="faq-answer px-5">
+            <p class="text-sm text-slate-400 font-light leading-relaxed pb-5">Рекомендуем минимум 15–20 минут в день для устойчивого прогресса. Наши исследования показывают, что студенты, занимающиеся 20+ минут ежедневно, достигают среднего уровня за 4–6 месяцев.</p>
+          </div>
+        </div>
+
+        <div class="faq-item rounded-xl bg-white/[0.02] border border-white/[0.06] overflow-hidden">
+          <button class="faq-toggle w-full flex items-center justify-between p-5 text-left" onclick="toggleFaq(this)">
+            <span class="text-sm font-medium text-white">Как найти языкового партнёра?</span>
+            <iconify-icon icon="lucide:chevron-down" width="16" class="text-slate-500 transition-transform duration-300 faq-icon"></iconify-icon>
+          </button>
+          <div class="faq-answer px-5">
+            <p class="text-sm text-slate-400 font-light leading-relaxed pb-5">В разделе «Сообщество» вы можете найти партнёров по языкам, уровню и интересам. Система автоматически подбирает вам подходящих пользователей. Для видео-звонков доступен встроенный инструмент.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section id="contact" class="py-24 md:py-32 border-t border-white/[0.06]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div class="reveal">
+          <p class="text-xs text-emerald-400 uppercase tracking-widest font-medium mb-3">Обратная связь</p>
+          <h2 class="text-3xl md:text-4xl font-semibold tracking-tight gradient-text mb-4">Свяжитесь с нами</h2>
+          <p class="text-slate-400 font-light text-lg leading-relaxed mb-8">Есть вопросы, предложения или нашли ошибку? Напишите нам, и мы ответим в течение 24 часов.</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="space-y-4">
+               <!-- Existing -->
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+                  <iconify-icon icon="lucide:mail" width="18" class="text-emerald-400"></iconify-icon>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500">Email</div>
+                  <div class="text-sm text-white">support@techeduca.com</div>
+                </div>
+              </div>
+              
+              <!-- Existing Phone -->
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
+                  <iconify-icon icon="lucide:phone" width="18" class="text-blue-400"></iconify-icon>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500">Телефон</div>
+                  <div class="text-sm text-white">+7 (999) 123-45-67</div>
+                </div>
+              </div>
+
+              <!-- NEW: App Max (Replacing WhatsApp) -->
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center shrink-0">
+                  <iconify-icon icon="lucide:smartphone" width="18" class="text-indigo-400"></iconify-icon>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500">Приложение</div>
+                  <div class="text-sm text-white cursor-pointer hover:text-emerald-400 transition-colors">Скачать App Max</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+               <!-- Address -->
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center shrink-0">
+                  <iconify-icon icon="lucide:map-pin" width="18" class="text-purple-400"></iconify-icon>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500">Офис</div>
+                  <div class="text-sm text-white">Москва, Пресненская наб., 12</div>
+                </div>
+              </div>
+
+               <!-- Existing Time -->
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center shrink-0">
+                  <iconify-icon icon="lucide:clock" width="18" class="text-orange-400"></iconify-icon>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-500">Время ответа</div>
+                  <div class="text-sm text-white">До 24 часов</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal" style="transition-delay:200ms">
+          <form onsubmit="handleSubmit(event)" class="card-hover rounded-2xl bg-white/[0.02] p-8 space-y-5">
+            <div>
+              <label class="text-xs text-slate-500 block mb-2">Ваше имя</label>
+              <input type="text" required placeholder="Иван Иванов" class="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/30 transition-colors">
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 block mb-2">Email</label>
+              <input type="email" required placeholder="ivan@example.com" class="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/30 transition-colors">
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 block mb-2">Тема</label>
+              <select class="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-slate-400 focus:outline-none focus:border-emerald-500/30 transition-colors appearance-none" style="background-image:url('data:image/svg+xml;utf8,<svg fill=\"%23666\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"16\"><path d=\"M7 10l5 5 5-5z\"/></svg>');background-repeat:no-repeat;background-position:right 12px center;">
+                <option>Вопрос по курсу</option>
+                <option>Техническая проблема</option>
+                <option>Предложение</option>
+                <option>Сотрудничество</option>
+                <option>Другое</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-500 block mb-2">Сообщение</label>
+              <textarea required rows="4" placeholder="Опишите ваш вопрос или предложение..." class="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/30 transition-colors resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full text-sm font-semibold text-black bg-white py-3.5 rounded-xl hover:bg-emerald-100 transition-all duration-200" style="box-shadow:0 0 20px -5px rgba(16,185,129,0.4)">
+              Отправить сообщение
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-24 border-t border-white/[0.06] relative overflow-hidden">
+    <div class="absolute inset-0 bg-emerald-500/[0.03]" style="filter:blur(80px)"></div>
+    <div class="max-w-3xl mx-auto px-6 text-center relative z-10">
+      <div class="reveal">
+        <h2 class="text-3xl md:text-5xl font-semibold tracking-tight gradient-text mb-6">Готовы начать?</h2>
+        <p class="text-slate-400 font-light text-lg mb-8 max-w-xl mx-auto">Присоединяйтесь к 500 студентам, которые уже учат языки с TechEduca. Регистрация бесплатна.</p>
+        <button onclick="showToast('Добро пожаловать в TechEduca!')" class="text-sm font-semibold text-black bg-white px-10 py-4 rounded-xl hover:bg-emerald-100 transition-all duration-200 pulse-glow">
+          Создать бесплатный аккаунт
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER (REDESIGNED) -->
+  <footer class="relative pt-32 pb-10 bg-[#050505] overflow-hidden">
+    <!-- Decorative Wave -->
+    <div class="footer-wave">
+      <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+      </svg>
+    </div>
+
+    <!-- Glow effects -->
+    <div class="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-[100px]"></div>
+    <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[80px]"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+      <!-- Newsletter Section -->
+      <div class="reveal mb-16 max-w-xl mx-auto text-center">
+        <h3 class="text-2xl font-semibold text-white mb-3">Подпишитесь на новости</h3>
+        <p class="text-slate-400 text-sm mb-6">Получайте советы по изучению языков и скидки на курсы первыми.</p>
+        <form onsubmit="event.preventDefault(); showToast('Вы успешно подписались!');" class="flex flex-col sm:flex-row gap-3">
+          <input type="email" placeholder="Ваш email" required class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500/50 transition-colors">
+          <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-black font-semibold px-6 py-3 rounded-lg transition-all text-sm whitespace-nowrap">Подписаться</button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+        <!-- Brand -->
+        <div class="col-span-2 md:col-span-1">
+          <a href="#hero" class="flex items-center gap-2 mb-4">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="url(#logoGrad3)"/>
+              <path d="M16 6C10.48 6 6 10.48 6 16s4.48 10 10 10 10-4.48 10-10S21.52 6 16 6zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="white" fill-opacity="0.9"/>
+              <path d="M14 12h4v8h-4z" fill="white" fill-opacity="0.9"/>
+              <path d="M12 15h8v2h-8z" fill="white" fill-opacity="0.9"/>
+              <circle cx="22" cy="8" r="2" fill="#34d399"/>
+              <defs><linearGradient id="logoGrad3" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient></defs>
+            </svg>
+            <span class="text-white font-semibold text-lg tracking-tight">Tech<span class="accent-gradient">Educa</span></span>
+          </a>
+          <p class="text-sm text-slate-500 font-light leading-relaxed mb-4">Изучай языки мира через интерактивные уроки и живое общение.</p>
+          <div class="flex items-center gap-4">
+            <a href="#" class="social-icon text-slate-400"><iconify-icon icon="lucide:twitter" width="18"></iconify-icon></a>
+            <a href="#" class="social-icon text-slate-400"><iconify-icon icon="lucide:instagram" width="18"></iconify-icon></a>
+            <a href="#" class="social-icon text-slate-400"><iconify-icon icon="lucide:youtube" width="18"></iconify-icon></a>
+            <a href="#" class="social-icon text-slate-400"><iconify-icon icon="lucide:send" width="18"></iconify-icon></a>
+          </div>
+        </div>
+        <!-- Links -->
+        <div>
+          <span class="text-xs text-emerald-400 uppercase tracking-wider font-medium block mb-4">Платформа</span>
+          <div class="space-y-3">
+            <a href="#courses" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Курсы</a>
+            <a href="#exercises" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Упражнения</a>
+            <a href="#community" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Сообщество</a>
+            <a href="#resources" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Блог</a>
+          </div>
+        </div>
+        <div>
+          <span class="text-xs text-emerald-400 uppercase tracking-wider font-medium block mb-4">Языки</span>
+          <div class="space-y-3">
+            <a href="#" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Английский</a>
+            <a href="#" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Испанский</a>
+            <a href="#" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Китайский</a>
+            <a href="#" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Все языки</a>
+          </div>
+        </div>
+        <div>
+          <span class="text-xs text-emerald-400 uppercase tracking-wider font-medium block mb-4">Компания</span>
+          <div class="space-y-3">
+            <a href="#contact" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Контакты</a>
+            <a href="#" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">О нас</a>
+            <a href="#" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Вакансии</a>
+            <a href="#" class="footer-link block text-sm text-slate-400 hover:text-white transition-colors">Пресс-центр</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="border-t border-white/[0.06] pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+        <p>© 2025 TechEduca. Все права защищены.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" class="hover:text-slate-400 transition-colors">Политика конфиденциальности</a>
+          <a href="#" class="hover:text-slate-400 transition-colors">Условия использования</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-6 py-3.5 rounded-xl bg-[#1A1A1A] border border-emerald-500/20 text-sm text-white flex items-center gap-3" style="box-shadow:0 0 30px -5px rgba(16,185,129,0.2)">
+    <iconify-icon icon="lucide:check-circle" width="18" class="text-emerald-400 shrink-0"></iconify-icon>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal-overlay" onclick="closeAuthModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <!-- Close Button -->
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors">
+        <iconify-icon icon="lucide:x" width="20"></iconify-icon>
+      </button>
+
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <span class="text-emerald-400 font-bold text-xl block mb-1">TechEduca</span>
+        <p class="text-slate-400 text-sm" id="authModalSubtitle">Войдите, чтобы продолжить обучение</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex border-b border-white/[0.08] mb-6">
+        <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Вход</div>
+        <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Регистрация</div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="space-y-4" onsubmit="handleLogin(event)">
+        <div>
+          <label class="text-xs text-slate-400 ml-1">Email</label>
+          <input type="email" name="email" required class="auth-input mt-1" placeholder="name@example.com">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 ml-1">Пароль</label>
+          <input type="password" name="password" required class="auth-input mt-1" placeholder="•••••••••">
+        </div>
+        <button type="submit" class="auth-btn mt-2">Войти в аккаунт</button>
+      </form>
+
+      <!-- Register Form (Hidden) -->
+      <form id="registerForm" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+        <div>
+          <label class="text-xs text-slate-400 ml-1">Имя</label>
+          <input type="text" name="name" required class="auth-input mt-1" placeholder="Ваше имя">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 ml-1">Email</label>
+          <input type="email" name="email" required class="auth-input mt-1" placeholder="name@example.com">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 ml-1">Пароль</label>
+          <input type="password" name="password" required minlength="6" class="auth-input mt-1" placeholder="Минимум 6 символов">
+        </div>
+        <button type="submit" class="auth-btn mt-2">Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- COURSE DETAILS MODAL -->
+  <div id="courseModal" class="modal-overlay" onclick="closeCourseModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button onclick="closeCourseModal()" class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors">
+        <iconify-icon icon="lucide:x" width="20"></iconify-icon>
+      </button>
+      <div class="flex items-center gap-4 mb-6">
+        <span id="modalCourseIcon" class="text-5xl">🇬🇧</span>
+        <div>
+          <h2 id="modalCourseTitle" class="text-xl font-bold text-white">Название курса</h2>
+          <span id="modalCourseLevel" class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Начальный</span>
+        </div>
+      </div>
+      <div class="mb-8">
+        <p id="modalCourseDesc" class="text-sm text-slate-300 leading-relaxed mb-6">Описание курса...</p>
+        <div class="flex items-center gap-4 text-xs text-slate-500">
+           <span id="modalCourseMeta1" class="flex items-center gap-1"><iconify-icon icon="lucide:clock" width="13"></iconify-icon> 40ч</span>
+           <span id="modalCourseMeta2" class="flex items-center gap-1"><iconify-icon icon="lucide:video" width="13"></iconify-icon> Видео</span>
+        </div>
+      </div>
+      <button onclick="handleCourseEnroll()" class="auth-btn w-full">Записаться на курс</button>
+    </div>
+  </div>
+
+  <!-- BLOG ARTICLE MODAL -->
+  <div id="blogModal" class="modal-overlay" onclick="closeBlogModal(event)">
+    <div class="modal-content blog-modal-content" onclick="event.stopPropagation()">
+      <button onclick="closeBlogModal()" class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors z-10">
+        <iconify-icon icon="lucide:x" width="20"></iconify-icon>
+      </button>
+      
+      <img id="blogModalImg" src="" class="blog-image" alt="Article Image">
+      
+      <h2 id="blogModalTitle" class="text-2xl font-bold text-white mb-2">Заголовок статьи</h2>
+      <div class="flex items-center gap-2 mb-6 text-xs text-slate-500">
+         <iconify-icon icon="lucide:calendar" width="12"></iconify-icon> <span id="blogModalDate">12 Окт 2023</span> • <span id="blogModalReadTime">5 мин</span>
+      </div>
+
+      <div id="blogModalBody" class="blog-body text-sm">
+        <!-- Content injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === ORIGINAL SCRIPTS ===
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobileMenu').classList.remove('open');
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function filterLevel(btn, level) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.course-card').forEach(card => {
+        if (level === 'all' || card.dataset.level === level) {
+          card.style.display = '';
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(10px)';
+          setTimeout(() => {
+            card.style.transition = 'all 0.4s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, 50);
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function filterByLang(lang) {
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.filter-btn').classList.add('active');
+
+      document.querySelectorAll('.course-card').forEach(card => {
+        if (card.dataset.lang === lang) {
+          card.style.display = '';
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(10px)';
+          setTimeout(() => {
+            card.style.transition = 'all 0.4s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, 50);
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      document.getElementById('courses').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    let quizAnswered = false;
+    function checkAnswer(btn, correct) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const feedback = document.getElementById('quizFeedback');
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach(opt => {
+        opt.style.pointerEvents = 'none';
+        opt.style.opacity = '0.5';
+      });
+      if (correct) {
+        btn.style.borderColor = '#10b981';
+        btn.style.background = 'rgba(16,185,129,0.1)';
+        btn.style.opacity = '1';
+        btn.style.color = '#34d399';
+        feedback.innerHTML = '<span class="text-emerald-400">✓ Правильно! «She is reading a book» — «Она читает книгу».</span>';
+        feedback.classList.remove('hidden');
+      } else {
+        btn.style.borderColor = '#ef4444';
+        btn.style.background = 'rgba(239,68,68,0.1)';
+        btn.style.opacity = '1';
+        btn.style.color = '#f87171';
+        options[1].style.borderColor = '#10b981';
+        options[1].style.background = 'rgba(16,185,129,0.1)';
+        options[1].style.opacity = '1';
+        options[1].style.color = '#34d399';
+        feedback.innerHTML = '<span class="text-red-400">✗ Неверно. Правильный ответ: B — «Она читает книгу».</span>';
+        feedback.classList.remove('hidden');
+      }
+      setTimeout(() => {
+        quizAnswered = false;
+        options.forEach(opt => {
+          opt.style.pointerEvents = '';
+          opt.style.opacity = '';
+          opt.style.borderColor = '';
+          opt.style.background = '';
+          opt.style.color = '';
+        });
+        feedback.classList.add('hidden');
+      }, 4000);
+    }
+
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const icon = item.querySelector('.faq-icon');
+      const isOpen = answer.classList.contains('open');
+      document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+      document.querySelectorAll('.faq-icon').forEach(i => i.style.transform = '');
+      if (!isOpen) {
+        answer.classList.add('open');
+        icon.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      showToast('Сообщение отправлено! Мы ответим в течение 24 часов.');
+      e.target.reset();
+    }
+
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      const scroll = window.scrollY;
+      if (scroll > 100) {
+        nav.style.background = 'rgba(5,5,5,0.95)';
+      } else {
+        nav.style.background = 'rgba(5,5,5,0.8)';
+      }
+      lastScroll = scroll;
+    });
+
+    // === BACKEND LOGIC (LocalStorage Simulation) ===
+
+    const DB_KEY = 'techeduca_users';
+    const SESSION_KEY = 'techeduca_session';
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+    }
+
+    function saveUser(user) {
+      const users = getUsers();
+      users.push(user);
+      localStorage.setItem(DB_KEY, JSON.stringify(users));
+    }
+
+    function findUser(email) {
+      const users = getUsers();
+      return users.find(u => u.email === email);
+    }
+
+    function openAuthModal(type) {
+      document.getElementById('authModal').classList.add('open');
+      switchAuthTab(type);
+    }
+
+    function closeAuthModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('authModal').classList.remove('open');
+    }
+
+    function switchAuthTab(type) {
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const subtitle = document.getElementById('authModalSubtitle');
+
+      if (type === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        subtitle.textContent = 'Войдите, чтобы продолжить обучение';
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        tabLogin.classList.remove('active');
+        tabRegister.classList.add('active');
+        subtitle.textContent = 'Создайте аккаунт и начните учить';
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const name = formData.get('name');
+      const email = formData.get('email');
+      const password = formData.get('password');
+
+      if (findUser(email)) {
+        showToast('Пользователь с таким email уже существует');
+        return;
+      }
+
+      const newUser = { name, email, password };
+      saveUser(newUser);
+      loginUser(newUser);
+      showToast('Регистрация успешна! Добро пожаловать, ' + name);
+      closeAuthModal({ target: document.getElementById('authModal'), currentTarget: document.getElementById('authModal') });
+      e.target.reset();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const email = formData.get('email');
+      const password = formData.get('password');
+
+      const user = findUser(email);
+
+      if (user && user.password === password) {
+        loginUser(user);
+        showToast('С возвращением, ' + user.name + '!');
+        closeAuthModal({ target: document.getElementById('authModal'), currentTarget: document.getElementById('authModal') });
+        e.target.reset();
+      } else {
+        showToast('Неверный email или пароль');
+      }
+    }
+
+    function loginUser(user) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      updateAuthUI();
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      updateAuthUI();
+      showToast('Вы вышли из аккаунта');
+    }
+
+    function updateAuthUI() {
+      const session = localStorage.getItem(SESSION_KEY);
+      const user = session ? JSON.parse(session) : null;
+      const navContainer = document.getElementById('navAuthContainer');
+
+      if (user) {
+        navContainer.innerHTML = `
+          <div class="hidden md:flex items-center gap-4">
+            <span class="text-sm text-slate-300">Привет, <span class="text-white font-medium">${user.name}</span></span>
+            <button onclick="logoutUser()" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">
+              Выйти
+            </button>
+          </div>
+          <button id="mobileToggle" class="md:hidden text-white p-2" onclick="toggleMobileMenu()">
+            <iconify-icon icon="lucide:menu" width="22"></iconify-icon>
+          </button>
+        `;
+        const mobileMenuBtn = document.querySelector('#mobileMenu button');
+        if(mobileMenuBtn) {
+           mobileMenuBtn.textContent = 'Выйти (' + user.name + ')';
+           mobileMenuBtn.onclick = () => { logoutUser(); closeMobileMenu(); };
+        }
+      } else {
+        navContainer.innerHTML = `
+          <button id="navLoginBtn" class="hidden sm:block text-sm font-medium text-slate-300 hover:text-white px-4 py-2 rounded-lg border border-white/10 hover:border-white/20 transition-all duration-300">
+            Войти
+          </button>
+          <button id="navRegisterBtn" class="hidden sm:block text-sm font-semibold text-black bg-white px-5 py-2 rounded-lg hover:bg-emerald-100 transition-all duration-200" style="box-shadow:0 0 20px -5px rgba(16,185,129,0.4)">
+            Начать бесплатно
+          </button>
+          <button id="mobileToggle" class="md:hidden text-white p-2" onclick="toggleMobileMenu()">
+            <iconify-icon icon="lucide:menu" width="22"></iconify-icon>
+          </button>
+        `;
+        const mobileMenu = document.getElementById('mobileMenu');
+        if(mobileMenu) {
+           const mobileBtn = mobileMenu.querySelector('button');
+           if(mobileBtn) {
+             mobileBtn.textContent = 'Начать бесплатно';
+             mobileBtn.onclick = () => { openAuthModal('register'); closeMobileMenu(); };
+           }
+        }
+        document.getElementById('navLoginBtn').addEventListener('click', () => openAuthModal('login'));
+        document.getElementById('navRegisterBtn').addEventListener('click', () => openAuthModal('register'));
+      }
+    }
+
+    function hijackButtons() {
+      const loginBtn = document.getElementById('navLoginBtn');
+      const registerBtn = document.getElementById('navRegisterBtn');
+      const mobileRegBtn = document.getElementById('mobileRegisterBtn');
+      const heroCta = document.getElementById('heroCtaBtn');
+
+      if (loginBtn) {
+        loginBtn.setAttribute('onclick', ''); 
+        loginBtn.addEventListener('click', (e) => { e.stopImmediatePropagation(); openAuthModal('login'); });
+      }
+      if (registerBtn) {
+        registerBtn.setAttribute('onclick', '');
+        registerBtn.addEventListener('click', (e) => { e.stopImmediatePropagation(); openAuthModal('register'); });
+      }
+      if (mobileRegBtn) {
+        mobileRegBtn.setAttribute('onclick', '');
+        mobileRegBtn.addEventListener('click', (e) => { e.stopImmediatePropagation(); openAuthModal('register'); closeMobileMenu(); });
+      }
+      if (heroCta) {
+        heroCta.setAttribute('onclick', '');
+        heroCta.addEventListener('click', (e) => { e.stopImmediatePropagation(); openAuthModal('register'); });
+      }
+    }
+
+    // === COURSE MODAL LOGIC ===
+    function openCourseDetails(btn) {
+      const card = btn.closest('.course-card');
+      const icon = card.querySelector('.text-3xl').innerText;
+      const title = card.querySelector('h3').innerText;
+      const level = card.querySelector('[class*="uppercase"]').innerText;
+      const desc = card.querySelector('p').innerText;
+      
+      const metaContainer = card.querySelectorAll('.text-slate-500 span');
+      const timeMeta = metaContainer[0].innerText;
+      const typeMeta = metaContainer[1].innerText;
+
+      document.getElementById('modalCourseIcon').innerText = icon;
+      document.getElementById('modalCourseTitle').innerText = title;
+      document.getElementById('modalCourseLevel').innerText = level;
+      document.getElementById('modalCourseDesc').innerText = desc;
+      document.getElementById('modalCourseMeta1').innerHTML = `<iconify-icon icon="lucide:clock" width="13"></iconify-icon> ${timeMeta}`;
+      document.getElementById('modalCourseMeta2').innerHTML = `<iconify-icon icon="lucide:video" width="13"></iconify-icon> ${typeMeta}`;
+
+      document.getElementById('courseModal').classList.add('open');
+    }
+
+    function closeCourseModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('courseModal').classList.remove('open');
+    }
+
+    function handleCourseEnroll() {
+      const session = localStorage.getItem(SESSION_KEY);
+      const user = session ? JSON.parse(session) : null;
+      const courseTitle = document.getElementById('modalCourseTitle').innerText;
+
+      if (user) {
+        closeCourseModal({ target: document.getElementById('courseModal'), currentTarget: document.getElementById('courseModal') });
+        showToast(`Вы успешно записались на курс "${courseTitle}"!`);
+      } else {
+        closeCourseModal({ target: document.getElementById('courseModal'), currentTarget: document.getElementById('courseModal') });
+        setTimeout(() => {
+          openAuthModal('login');
+        }, 300);
+      }
+    }
+
+    // === BLOG MODAL LOGIC (REAL READING) ===
+    const blogArticles = {
+      'tips': {
+        title: '7 техник запоминания слов, которые реально работают',
+        date: '15 Окт 2025',
+        readTime: '12 мин',
+        image: 'https://picsum.photos/seed/blog-lang-tips/700/300.jpg',
+        content: `
+          <p class="mb-4">Запоминание новых слов часто становится самым сложным этапом в изучении языка. Однако наука о мозге давно нашла способы обойти наши естественные ограничения. В этой статье мы рассмотрим 7 методик, проверенных временем и исследованиями.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">1. Интервальное повторение (Spaced Repetition)</h4>
+          <p class="mb-4">Вместо того чтобы зубрить список слов за один присест, повторяйте их через увеличивающиеся промежутки времени: через 1 час, 1 день, 3 дня, неделю и месяц. Это противостоит "кривой забывания" Эббингауза.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">2. Метод локусов (Дворец памяти)</h4>
+          <p class="mb-4">Ассоциируйте каждое слово с конкретным предметом в хорошо знакомой вам комнате. Чтобы вспомнить слово, просто пройдитесь по этой комнате в воображении. Этот метод использовался еще древними греками для запоминания длинных речей.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">3. Мнемоника</h4>
+          <p class="mb-4">Создавайте яркие, смешные или абсурдные связи между звучанием иностранного слова и его значением на родном языке. Чем нелепее ассоциация, тем лучше она запоминается.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">4. Контекстное обучение</h4>
+          <p class="mb-4">Никогда не учите слова изолированно. Всегда выписывайте предложение, в котором оно встретилось. Мозг лучше запоминает информацию, если она привязана к ситуации.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">5. Использование приложений</h4>
+          <p class="mb-4">Приложения типа Anki или Quizlet автоматизируют процесс интервального повторения, освобождая ваш мозг для самой учебы.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">6. "Снежный ком" (Sandwich Technique)</h4>
+          <p class="mb-4">В предложении на родном языке вставляйте изучаемое слово. Например: "Вчера я пошел в shop за молоком". Это помогает привыкнуть к слову в контексте речи.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">7. Активное использование</h4>
+          <p class="mb-4">Пытайтесь использовать новое слово как можно скорее — в разговоре с собой, в дневнике или в переписке. Переход из пассивного запаса в активный является лучшим закреплением.</p>
+        `
+      },
+      'culture': {
+        title: 'Почему важно изучать культуру вместе с языком',
+        date: '10 Окт 2025',
+        readTime: '8 мин',
+        image: 'https://picsum.photos/seed/blog-culture/700/300.jpg',
+        content: `
+          <p class="mb-4">Язык не существует в вакууме. Он является живым отражением истории, географии и менталитета народа, который на нем говорит. Изучая только грамматику и лексику, мы рискуем потерять самое главное — возможность понимать носителей на глубоком уровне.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">Язык как зеркало истории</h4>
+          <p class="mb-4">Многие идиомы и устойчивые выражения уходят корнями в исторические события. Понимая контекст, вы не просто учите фразу, вы проживаете кусочек истории страны. Например, английское "break a leg" (ни пуха ни пера) имеет театральные корни.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">Невербальная коммуникация</h4>
+          <p class="mb-4">Жесты, дистанция при общении, тон голоса — все это часть культуры. В одних странах кивок означает согласие, в других — несогласие. Игнорирование этих аспектов может привести к неловким ситуациям, даже если ваша грамматика идеальна.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">Избегание стереотипов</h4>
+          <p class="mb-4">Погружение в культуру помогает разрушить стереотипы. Вы начинаете понимать, почему люди ведут себя так, а не иначе, и это меняет ваше отношение к самому процессу обучения, делая его более эмпатичным и глубоким.</p>
+        `
+      },
+      'apps': {
+        title: 'Топ-10 приложений-компаньонов для изучения языков',
+        date: '05 Окт 2025',
+        readTime: '15 мин',
+        image: 'https://picsum.photos/seed/blog-apps/700/300.jpg',
+        content: `
+          <p class="mb-4">В эпоху смартфонов обучение стало доступнее, чем когда-либо. Но с тысячи приложений в магазинах сложно выбрать действительно полезные. Мы составили подборку лучших инструментов для разных целей.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">Для словарного запаса</h4>
+          <p class="mb-4"><strong>Anki</strong>: Король интервального повторения. Позволяет создавать свои колоды и скачивать готовые. Идеально для запоминания слов в долгосрочной перспективе.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">Для грамматики</h4>
+          <p class="mb-4"><strong>Duolingo</strong>: Отличен для начинающих, чтобы втянуться в процесс благодаря геймификации. Но не заменяет глубокое изучение.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">Для устной речи</h4>
+          <p class="mb-4"><strong>HelloTalk / Tandem</strong>: Социальные сети для языкового обмена. Вы находите носителя, который хочет выучить ваш язык, и помогаете друг другу.</p>
+          <h4 class="text-white font-bold text-lg mb-2 mt-6">Для аудирования</h4>
+          <p class="mb-4"><strong>Spotify / Podcasts</strong>: Подписывайтесь на подкасты для изучающих язык (например, "News in Slow English" или испанские радиовещания для начинающих).</p>
+        `
+      }
+    };
+
+    function openBlog(id) {
+      const article = blogArticles[id];
+      if(!article) return;
+
+      document.getElementById('blogModalTitle').textContent = article.title;
+      document.getElementById('blogModalDate').textContent = article.date;
+      document.getElementById('blogModalReadTime').textContent = article.readTime;
+      document.getElementById('blogModalImg').src = article.image;
+      document.getElementById('blogModalBody').innerHTML = article.content;
+
+      document.getElementById('blogModal').classList.add('open');
+    }
+
+    function closeBlogModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('blogModal').classList.remove('open');
+    }
+
+    // === INIT ===
+    document.addEventListener('DOMContentLoaded', () => {
+      hijackButtons();
+      updateAuthUI();
+    });
+
+  </script>
+</body>
+</html>
